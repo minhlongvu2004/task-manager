@@ -1,7 +1,6 @@
 "use client";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { createTeamAction } from "@/app/actions/teams";
+import { useTeamBackend } from "./backend/TeamBackend";
 import { Dialog, ErrorText, fieldClass, primaryBtn, quietBtn } from "./Dialog";
 
 // A small fixed palette: no free-text colors reach the server.
@@ -15,7 +14,7 @@ export const TEAM_COLORS: { name: string; hex: string }[] = [
 ];
 
 export function NewTeamDialog({ onClose }: { onClose: () => void }) {
-  const router = useRouter();
+  const api = useTeamBackend();
   const [name, setName] = useState("");
   const [color, setColor] = useState(TEAM_COLORS[0].hex);
   const [error, setError] = useState<string | null>(null);
@@ -26,9 +25,9 @@ export function NewTeamDialog({ onClose }: { onClose: () => void }) {
     if (!name.trim()) return;
     setError(null);
     start(async () => {
-      const res = await createTeamAction({ name, color });
+      const res = await api.createTeam({ name, color });
       if (res.ok) {
-        router.refresh();
+        api.refresh();
         onClose();
       } else {
         setError(res.error);

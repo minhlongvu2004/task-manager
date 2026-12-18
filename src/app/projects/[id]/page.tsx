@@ -1,11 +1,7 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
-import { ProjectMenu } from "@/components/ProjectMenu";
-import { PriorityLabel } from "@/components/PriorityLabel";
-import { ProjectWorkspace } from "@/components/ProjectWorkspace";
+import { ProjectView } from "@/components/ProjectView";
 import { Sidebar } from "@/components/Sidebar";
-import { safeColor } from "@/components/TeamCard";
 import type { TaskItem } from "@/components/TaskList";
 import { resolveTab } from "@/lib/domain/project-view";
 import { localToday } from "@/lib/today";
@@ -14,8 +10,6 @@ import { NotFoundError } from "@/server/errors";
 import { getProject } from "@/server/projects";
 import { listTasks, taskCounts } from "@/server/tasks";
 import { listTeamMembers, listTeams } from "@/server/teams";
-
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export default function ProjectPage({ params, searchParams }: PageProps<"/projects/[id]">) {
   return (
@@ -48,8 +42,6 @@ async function ProjectContent({ params, searchParams }: Pick<PageProps<"/project
     listTeams(user),
   ]);
   const team = teams.find((t) => t.id === project.teamId);
-  const color = safeColor(team?.color ?? null);
-  const total = Object.values(counts).reduce((a, b) => a + b, 0);
 
   // Drizzle rows carry Date objects; the client gets plain strings only.
   const items: TaskItem[] = rows.map((t) => ({
@@ -61,59 +53,23 @@ async function ProjectContent({ params, searchParams }: Pick<PageProps<"/project
     stuckReason: t.stuckReason,
   }));
   const memberItems = members.map((m) => ({ id: m.id, label: m.name?.trim() || m.email }));
-  const due = project.dueDate ? project.dueDate.split("-").map(Number) : null;
-
   return (
-    <div className="flex min-h-screen flex-col bg-zinc-50 text-zinc-900 sm:flex-row">
-      <Sidebar showPeople={user.isWorkspaceOwner} />
-      <main className="mx-auto w-full max-w-[1100px] flex-1 px-4 pb-8 sm:px-7">
-        <Link href="/" className="inline-block py-3 text-sm text-zinc-500 hover:text-zinc-800">
-          &larr; Projects
-        </Link>
-        <header
-          className="mb-4 rounded-2xl border border-zinc-200 px-[18px] py-4"
-          style={{ background: `color-mix(in srgb, ${color} 12%, white)` }}
-        >
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-[22px] font-bold leading-tight">{project.name}</h1>
-            <PriorityLabel priority={project.priority} className="" />
-            {project.state === "archived" && (
-              <span className="rounded-md bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-zinc-600">ARCHIVED</span>
-            )}
-            <div className="ml-auto flex items-center gap-3">
-              <ProjectMenu
-                project={{
-                  id,
-                  name: project.name,
-                  priority: project.priority,
-                  dueDate: project.dueDate,
-                  archived: project.state === "archived",
-                }}
-              />
-              <Link href={`/projects/${id}/trash`} className="text-xs text-zinc-500 hover:text-zinc-800">
-                Trash
-              </Link>
-            </div>
-          </div>
-          <p className="mt-1.5 text-xs text-zinc-600">
-            {[
-              team?.name,
-              due ? `Due ${MONTHS[due[1] - 1]} ${due[2]}` : null,
-              `${total} ${total === 1 ? "task" : "tasks"}`,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-        </header>
-        <ProjectWorkspace
-          projectId={id}
-          tasks={items}
-          counts={counts}
-          active={active}
-          members={memberItems}
-          today={localToday()}
-        />
-      </main>
-    </div>
+    <ProjectView
+      base=""
+      sidebar={<Sidebar showPeople={user.isWorkspaceOwner} />}
+      project={{
+        id,
+        name: project.name,
+        priority: project.priority,
+        dueDate: project.dueDate,
+        archived: project.state === "archived",
+      }}
+      team={team}
+      counts={counts}
+      tasks={items}
+      members={memberItems}
+      active={active}
+      today={localToday()}
+    />
   );
 }

@@ -1,7 +1,6 @@
 "use client";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { addMemberAction, deleteTeamAction, removeMemberAction } from "@/app/actions/teams";
+import { useTeamBackend } from "./backend/TeamBackend";
 import { Dialog, ErrorText, fieldClass, primaryBtn, quietBtn } from "./Dialog";
 
 export type TeamMember = { id: string; email: string; name: string | null };
@@ -17,7 +16,7 @@ export function MembersPanel({
   members: TeamMember[];
   onClose: () => void;
 }) {
-  const router = useRouter();
+  const api = useTeamBackend();
   const [members, setMembers] = useState(initial);
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -28,11 +27,11 @@ export function MembersPanel({
     if (!email.trim()) return;
     setError(null);
     start(async () => {
-      const res = await addMemberAction(teamId, email);
+      const res = await api.addMember(teamId, email);
       if (res.ok) {
         setMembers((cur) => (cur.some((m) => m.id === res.member.id) ? cur : [...cur, res.member]));
         setEmail("");
-        router.refresh();
+        api.refresh();
       } else {
         setError(res.error);
       }
@@ -42,10 +41,10 @@ export function MembersPanel({
   function remove(m: TeamMember) {
     setError(null);
     start(async () => {
-      const res = await removeMemberAction(teamId, m.id);
+      const res = await api.removeMember(teamId, m.id);
       if (res.ok) {
         setMembers((cur) => cur.filter((x) => x.id !== m.id));
-        router.refresh();
+        api.refresh();
       } else {
         setError(res.error);
       }
@@ -55,9 +54,9 @@ export function MembersPanel({
   function deleteTeam() {
     setError(null);
     start(async () => {
-      const res = await deleteTeamAction(teamId);
+      const res = await api.deleteTeam(teamId);
       if (res.ok) {
-        router.refresh();
+        api.refresh();
         onClose();
       } else {
         setError(res.error);

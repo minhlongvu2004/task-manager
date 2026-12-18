@@ -1,12 +1,7 @@
 "use client";
 import { useCallback, useState } from "react";
-import {
-  createTaskAction,
-  deleteTaskAction,
-  restoreTaskAction,
-  updateTaskAction,
-  type ActionResult,
-} from "@/app/projects/[id]/actions";
+import type { ActionResult } from "@/app/projects/[id]/actions";
+import { useTaskBackend } from "./backend/TaskBackend";
 import type { TaskStatus } from "@/lib/domain/status";
 import { StatusTabs } from "./StatusTabs";
 import { TaskList, type MemberItem, type TaskItem } from "./TaskList";
@@ -50,6 +45,7 @@ export function ProjectWorkspace({
   members: MemberItem[];
   today: string;
 }) {
+  const api = useTaskBackend();
   const [open, setOpen] = useState<Open>(null);
   const [toast, setToast] = useState<{ id: string } | { error: string } | null>(null);
   const [undoing, setUndoing] = useState(false);
@@ -81,7 +77,7 @@ export function ProjectWorkspace({
             members={members}
             onClose={() => setOpen(null)}
             onSubmit={async (v) =>
-              finish(await createTaskAction(projectId, { title: v.title, ownerId: v.ownerId, dueDate: v.dueDate }))
+              finish(await api.createTask(projectId, { title: v.title, ownerId: v.ownerId, dueDate: v.dueDate }))
             }
           />
         )}
@@ -92,9 +88,9 @@ export function ProjectWorkspace({
             task={editing}
             members={members}
             onClose={() => setOpen(null)}
-            onSubmit={async (v) => finish(await updateTaskAction(editing.id, buildPatch(editing, v)))}
+            onSubmit={async (v) => finish(await api.updateTask(editing.id, buildPatch(editing, v)))}
             onDelete={async () => {
-              const res = await deleteTaskAction(editing.id);
+              const res = await api.deleteTask(editing.id);
               if (res.ok) {
                 setOpen(null);
                 setToast({ id: editing.id });
@@ -118,7 +114,7 @@ export function ProjectWorkspace({
             if (undoing) return;
             setUndoing(true);
             try {
-              const res = await restoreTaskAction(toast.id);
+              const res = await api.restoreTask(toast.id);
               setToast(res.ok ? null : { error: res.error });
             } finally {
               setUndoing(false);

@@ -22,6 +22,7 @@ export function TeamCard({
   members,
   archived = false,
   newProjectHref = "?new=project",
+  hrefBase = "",
 }: {
   team: TeamCardTeam;
   projects: TeamCardProject[];
@@ -33,6 +34,8 @@ export function TeamCard({
   archived?: boolean;
   /** Link for the "+ Add project" row; keeps the current filters and names this team. */
   newProjectHref?: string;
+  /** Prefix for project links: "" in the app, "/demo" in the browser demo. */
+  hrefBase?: string;
 }) {
   const color = safeColor(team.color);
   const pending = projects.reduce((sum, p) => sum + p.counts.pending, 0);
@@ -77,7 +80,7 @@ export function TeamCard({
         <div className="ml-1.5 border-l-2 border-zinc-100 pl-4">
           {projects.map((p) => (
             <div key={p.id} className="border-t border-zinc-100 first:border-t-0">
-              <ProjectRow project={p} counts={p.counts} today={today} archived={archived} />
+              <ProjectRow project={p} counts={p.counts} today={today} archived={archived} hrefBase={hrefBase} />
             </div>
           ))}
           {!archived && (

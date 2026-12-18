@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
@@ -27,6 +28,15 @@ export default function SignInPage() {
         <Suspense>
           <EmailForm />
         </Suspense>
+        <div className="mt-6 border-t border-zinc-100 pt-5">
+          <Link
+            href="/demo"
+            className="block w-full rounded-lg bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 transition-colors hover:bg-indigo-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+          >
+            Try the demo
+          </Link>
+          <p className="mt-2 text-xs text-zinc-500">No sign-up. Runs in your browser with sample projects.</p>
+        </div>
       </div>
     </main>
   );

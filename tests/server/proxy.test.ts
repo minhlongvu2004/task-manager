@@ -47,3 +47,14 @@ describe("verify-request page", () => {
     expect(check("/verify-request/x", false)).toBe(false);
   });
 });
+
+describe("browser demo", () => {
+  it("is public: /demo and everything under it", () => {
+    for (const p of ["/demo", "/demo/", "/demo/projects/demo-project-ai", "/demo/projects/x?tab=pending"]) {
+      expect(check(p, false), p).toBe(true);
+    }
+  });
+  it("does not open look-alike paths", () => {
+    for (const p of ["/demox", "/demo-admin", "/projects/demo"]) expect(check(p, false), p).toBe(false);
+  });
+});

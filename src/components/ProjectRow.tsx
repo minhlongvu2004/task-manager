@@ -31,17 +31,20 @@ export function ProjectRow({
   counts,
   today,
   archived = false,
+  hrefBase = "",
 }: {
   project: ProjectRowProject;
   counts: Record<TaskStatus, number>;
   today: string;
   archived?: boolean;
+  /** Prefix for the project link: "" in the app, "/demo" in the browser demo. */
+  hrefBase?: string;
 }) {
   const state = dueState(project.dueDate, today);
   const dueRed = state === "soon" || state === "overdue";
   return (
     <Link
-      href={`/projects/${project.id}`}
+      href={`${hrefBase}/projects/${project.id}`}
       data-project-row
       className="grid grid-cols-1 items-center gap-x-3 gap-y-1 rounded-lg px-1.5 py-2.5 hover:bg-indigo-50 focus:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_64px]"
     >

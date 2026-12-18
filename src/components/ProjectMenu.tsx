@@ -1,7 +1,6 @@
 "use client";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { setProjectArchivedAction, updateProjectAction } from "@/app/actions/teams";
+import { useTeamBackend } from "./backend/TeamBackend";
 import type { Priority } from "@/lib/domain/project-view";
 import { Dialog, ErrorText, fieldClass, primaryBtn, quietBtn } from "./Dialog";
 import { PRIORITY_OPTIONS } from "./NewProjectDialog";
@@ -16,7 +15,7 @@ export type ProjectMenuProject = {
 
 /** Edit and archive controls for one project. There is deliberately no delete: archiving covers it. */
 export function ProjectMenu({ project }: { project: ProjectMenuProject }) {
-  const router = useRouter();
+  const api = useTeamBackend();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(project.name);
   const [priority, setPriority] = useState<Priority>(project.priority);
@@ -37,9 +36,9 @@ export function ProjectMenu({ project }: { project: ProjectMenuProject }) {
     if (!name.trim()) return;
     setError(null);
     start(async () => {
-      const res = await updateProjectAction(project.id, { name, priority, dueDate });
+      const res = await api.updateProject(project.id, { name, priority, dueDate });
       if (res.ok) {
-        router.refresh();
+        api.refresh();
         setOpen(false);
       } else {
         setError(res.error);
@@ -50,8 +49,8 @@ export function ProjectMenu({ project }: { project: ProjectMenuProject }) {
   function toggleArchived() {
     setError(null);
     start(async () => {
-      const res = await setProjectArchivedAction(project.id, !project.archived);
-      if (res.ok) router.refresh();
+      const res = await api.setProjectArchived(project.id, !project.archived);
+      if (res.ok) api.refresh();
       else setError(res.error);
     });
   }

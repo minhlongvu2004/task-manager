@@ -1,7 +1,7 @@
 "use client";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
-import { createProjectAction } from "@/app/actions/teams";
+import { useTeamBackend } from "./backend/TeamBackend";
 import type { Priority } from "@/lib/domain/project-view";
 import { Dialog, ErrorText, fieldClass, primaryBtn, quietBtn } from "./Dialog";
 
@@ -20,6 +20,7 @@ export function NewProjectDialog({
   defaultTeamId?: string;
 }) {
   const router = useRouter();
+  const api = useTeamBackend();
   const search = useSearchParams();
   const [name, setName] = useState("");
   const [teamId, setTeamId] = useState(teams.find((t) => t.id === defaultTeamId)?.id ?? teams[0]?.id ?? "");
@@ -33,7 +34,7 @@ export function NewProjectDialog({
     q.delete("new");
     q.delete("forTeam");
     const s = q.toString();
-    router.push(s ? `/?${s}` : "/");
+    router.push(s ? `${api.base}/?${s}` : `${api.base}/`);
   }
 
   function submit(e: React.FormEvent) {
@@ -41,8 +42,8 @@ export function NewProjectDialog({
     if (!name.trim() || !teamId) return;
     setError(null);
     start(async () => {
-      const res = await createProjectAction({ teamId, name, priority, dueDate });
-      if (res.ok) router.push(`/projects/${res.id}`);
+      const res = await api.createProject({ teamId, name, priority, dueDate });
+      if (res.ok) router.push(`${api.base}/projects/${res.id}`);
       else setError(res.error);
     });
   }
